@@ -1,0 +1,20 @@
+name: Demand Radar Cron
+
+on:
+  workflow_dispatch:
+  schedule:
+    # Every 6 hours. Avoid minute 0 because GitHub documents higher load then.
+    - cron: "17 */6 * * *"
+
+jobs:
+  trigger:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger Demand Radar ingestion
+        env:
+          CRON_URL: ${{ secrets.DEMAND_RADAR_CRON_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          test -n "$CRON_URL"
+          test -n "$CRON_SECRET"
+          curl -fsS -H "Authorization: Bearer $CRON_SECRET" "$CRON_URL"
